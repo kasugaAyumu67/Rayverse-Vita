@@ -1,3 +1,6 @@
+#ifdef __vita__
+#include "vita_opengl.c"
+#else
 
 #ifdef __ANDROID__
 #define GL_LOG(...) SDL_Log(__VA_ARGS__) // stdout is not visible in logcat on Android
@@ -282,3 +285,5 @@ void opengl_upload_surface(app_state_t* app_state, surface_t* surface, int clien
     glDrawArrays(GL_TRIANGLES, 0, 6);
     glBindVertexArray(0);
 }
+
+#endif // __vita__

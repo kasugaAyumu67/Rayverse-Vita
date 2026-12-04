@@ -76,10 +76,60 @@ void linux_process_keyboard_event(SDL_Scancode scancode, bool is_down) {
     }
 }
 
+#ifdef __vita__
+// PS Vita: mando -> teclas DOS del motor. Cruz = salto (CTRL) + confirmar (ENTER);
+// cuadrado = puño (ALT); triángulo = mueca (X); círculo y START = ESC; d-pad y stick izquierdo = flechas.
+static void vita_key(u8 dos_scancode, bool is_down) {
+    PC_keyboard_interrupt_handler(is_down ? dos_scancode : (u8)(dos_scancode | 0x80));
+}
+
+// Estado de direcciones: 0 izq, 1 der, 2 arriba, 3 abajo (stick y d-pad se suman por separado).
+static bool vita_stick_dir[4];
+static bool vita_dpad_dir[4];
+
+static void vita_set_dir(bool* state, int idx, u8 dos_scancode, bool is_down) {
+    if (state[idx] != is_down) {
+        state[idx] = is_down;
+        vita_key(dos_scancode, is_down);
+    }
+}
+
+static void vita_process_pad_event(SDL_Event* event) {
+    if (event->type == SDL_CONTROLLERBUTTONDOWN || event->type == SDL_CONTROLLERBUTTONUP) {
+        bool is_down = event->type == SDL_CONTROLLERBUTTONDOWN;
+        switch (event->cbutton.button) {
+            case SDL_CONTROLLER_BUTTON_A:          vita_key(SC_CONTROL, is_down); vita_key(SC_ENTER, is_down); break;
+            case SDL_CONTROLLER_BUTTON_B:          vita_key(SC_ESCAPE, is_down); break;
+            case SDL_CONTROLLER_BUTTON_X:          vita_key(SC_ALT, is_down); break;
+            case SDL_CONTROLLER_BUTTON_Y:          vita_key(SC_X, is_down); break;
+            case SDL_CONTROLLER_BUTTON_START:      vita_key(SC_ESCAPE, is_down); break;
+            case SDL_CONTROLLER_BUTTON_DPAD_LEFT:  vita_set_dir(vita_dpad_dir, 0, SC_LEFT, is_down); break;
+            case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: vita_set_dir(vita_dpad_dir, 1, SC_RIGHT, is_down); break;
+            case SDL_CONTROLLER_BUTTON_DPAD_UP:    vita_set_dir(vita_dpad_dir, 2, SC_UP, is_down); break;
+            case SDL_CONTROLLER_BUTTON_DPAD_DOWN:  vita_set_dir(vita_dpad_dir, 3, SC_DOWN, is_down); break;
+            default: break;
+        }
+    } else if (event->type == SDL_CONTROLLERAXISMOTION) {
+        const int dead_zone = 12000;
+        int value = event->caxis.value;
+        if (event->caxis.axis == SDL_CONTROLLER_AXIS_LEFTX) {
+            vita_set_dir(vita_stick_dir, 0, SC_LEFT, value < -dead_zone);
+            vita_set_dir(vita_stick_dir, 1, SC_RIGHT, value > dead_zone);
+        } else if (event->caxis.axis == SDL_CONTROLLER_AXIS_LEFTY) {
+            vita_set_dir(vita_stick_dir, 2, SC_UP, value < -dead_zone);
+            vita_set_dir(vita_stick_dir, 3, SC_DOWN, value > dead_zone);
+        }
+    }
+}
+#endif
+
 bool process_input(SDL_Window* window) {
     SDL_PumpEvents();
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
+#ifdef __vita__
+        vita_process_pad_event(&event);
+#endif
 
         if (event.type == SDL_QUIT) {
             global_app_state.running = false;
@@ -109,6 +159,9 @@ int main(int argc, char** argv) {
         printf("Error: %s\n", SDL_GetError());
         return -1;
     }
+#ifdef __vita__
+    SDL_GameControllerOpen(0); // mando de la Vita
+#endif
 
 #ifdef __ANDROID__
     // Android: GLES 3.0. Also make the working directory the app's external files dir,
@@ -122,6 +175,8 @@ int main(int argc, char** argv) {
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+#elif defined(__vita__)
+    // PS Vita: vitaGL. No se piden atributos de contexto de escritorio.
 #else
     // Decide GL+GLSL versions
 #ifdef __APPLE__
@@ -168,7 +223,7 @@ int main(int argc, char** argv) {
         SDL_GetWindowSize(window, &window_w, &window_h);
         app_state->client_width = gl_w;
         app_state->client_height = gl_h;
-#ifdef __ANDROID__
+#if defined(__ANDROID__) || defined(__vita__)
         // Wide screens get a wider game framebuffer instead of a stretched picture (see opengl_upload_surface).
         {
             int wide = (int)((float)gl_w / (float)gl_h * 240.0f + 0.5f);
@@ -235,7 +290,7 @@ void linux_prepare_frame(app_state_t* app_state) {
     android_update_key_pulses();
 #endif
 
-#ifndef __ANDROID__
+#if !defined(__ANDROID__) && !defined(__vita__)
     glDrawBuffer(GL_BACK);
 #endif
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // black bars around the letterboxed image

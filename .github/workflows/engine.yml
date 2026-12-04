@@ -1,0 +1,28 @@
+name: Build engine VPK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    container:
+      image: vitasdk/vitasdk:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S vita-build -B build -DCMAKE_TOOLCHAIN_FILE=$VITASDK/share/vita.toolchain.cmake
+
+      # -k: que compile todo y muestre todos los errores de una vez, no solo el primero.
+      - name: Build engine
+        run: cmake --build build -- -k -j4
+
+      - name: Upload VPK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rayverse-vita-engine-vpk
+          path: build/*.vpk
+          if-no-files-found: error

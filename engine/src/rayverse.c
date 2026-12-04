@@ -17,6 +17,8 @@
 #elif defined(__APPLE__)
 #define GL_SILENCE_DEPRECATION // silence OpenGL deprecation warning on macOS
 #include <OpenGL/gl3.h>
+#elif defined(__vita__)
+#include <vitaGL.h>
 #else
 #include <GL/glew.h>
 #endif
