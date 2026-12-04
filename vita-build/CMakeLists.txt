@@ -23,6 +23,12 @@ target_compile_options(rayverse_vita PRIVATE -Wno-unused-variable -Wno-unused-bu
 target_link_libraries(rayverse_vita
     SDL2
     vitaGL
+    vitaShaRK
+    mathneon
+    SceShaccCg_stub
+    SceMotion_stub
+    SceIme_stub
+    SceHid_stub
     m
     stdc++
     supc++
