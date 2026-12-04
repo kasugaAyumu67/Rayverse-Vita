@@ -24,6 +24,8 @@ target_link_libraries(rayverse_vita
     SDL2
     vitaGL
     m
+    stdc++
+    supc++
     SceAudio_stub
     SceAudioIn_stub
     SceCtrl_stub
