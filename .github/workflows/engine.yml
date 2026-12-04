@@ -12,12 +12,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Find libs
-        run: |
-          ls $VITASDK/arm-vita-eabi/lib | grep -iE 'shark|shacc|mathneon|vitagl' || true
-          ls $VITASDK/lib 2>/dev/null | grep -iE 'shark|shacc|mathneon' || true
-          find $VITASDK -iname '*shark*' 2>/dev/null | head -20
-
       - name: Configure
         run: cmake -S vita-build -B build -DCMAKE_TOOLCHAIN_FILE=$VITASDK/share/vita.toolchain.cmake
 
