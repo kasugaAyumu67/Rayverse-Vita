@@ -17,7 +17,7 @@ Pendiente que hereda del port Android (según su README): fondos de menús y map
 ## Pantalla de Vita
 
 - Resolución: 960×544 (proporción ≈ 1.765).
-- Ancho del juego: `g_screen_w ≈ 1.765 × 240 ≈ 423` columnas (tope 640).
+- Ancho del juego: `g_screen_w ≈ 1.765 × 240 ≈ 424` columnas (tope 640), calculado en `linux_main.c`.
 - Se escala el búfer 423×200 a 960×544 manteniendo la proporción del búfer (letterbox si hace falta).
 
 ## Piezas a portar (desde la base Android)
@@ -32,6 +32,14 @@ Pendiente que hereda del port Android (según su README): fondos de menús y map
 | Música CD | OGG en `Music/` | igual, ruta en `ux0:data/rayverse/` | pendiente |
 | Datos del juego | carpeta de app en Android | `ux0:data/rayverse/` desde secreto de URL (como Wario) | pendiente |
 | Registro | `rayverse_log.txt` | mismo log en `ux0:data/rayverse/` | pendiente |
+
+## Estado (2026-12-04)
+
+- Fase 0 (toolchain): en verde. El stub genera un VPK.
+- Fase 1 (compilar el motor): en verde. `engine/src/rayverse.c` compila y enlaza para ARMv7 con SDL2 (2.32, backend Vita) + vitaGL, y genera `rayverse_vita.vpk` (workflow `engine.yml`).
+  - Cambios: `vita_opengl.c` (vitaGL, pipeline fijo sin shaders, textura BGRA), `#elif __vita__` en cabeceras, entrada de mando (`vita_process_pad_event`), ventana sin atributos de GL de escritorio.
+  - Sin probar en hardware todavía.
+- Pendiente de fase 2: datos en `ux0:data/RAYVRS002/` (ya hay `chdir` a esa ruta); audio y controles sin probar; sin secreto de URL para datos.
 
 ## Fases
 

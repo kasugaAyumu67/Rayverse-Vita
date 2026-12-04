@@ -1,7 +1,9 @@
 
 
-#ifdef __ANDROID__
+#if defined(__ANDROID__) || defined(__vita__)
 #include <unistd.h>      // chdir
+#endif
+#ifdef __ANDROID__
 #include <SDL_system.h>  // SDL_AndroidGetExternalStoragePath
 #endif
 
@@ -161,6 +163,10 @@ int main(int argc, char** argv) {
     }
 #ifdef __vita__
     SDL_GameControllerOpen(0); // mando de la Vita
+    // Datos del juego (RAY.LNG, VIGNET.DAT, ...): copiarlos a ux0:data/RAYVRS002/ en la Vita.
+    if (chdir("ux0:data/RAYVRS002") != 0) {
+        printf("No se encuentra ux0:data/RAYVRS002\n");
+    }
 #endif
 
 #ifdef __ANDROID__
