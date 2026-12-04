@@ -12,7 +12,7 @@ add_executable(rayverse_vita main.c)
 target_link_libraries(rayverse_vita
     SceDisplay_stub
     SceCtrl_stub
-    SceKernel_stub
+    SceProcessmgr_stub
 )
 
 vita_create_self(rayverse_vita.self rayverse_vita UNSAFE)
