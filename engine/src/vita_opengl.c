@@ -76,12 +76,15 @@ void opengl_upload_surface(app_state_t* app_state, surface_t* surface, int clien
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, surface->width_pow2, surface->height_pow2, 0, GL_BGRA, GL_UNSIGNED_BYTE, surface->memory);
 
     glViewport(vp_x, vp_y, vp_w, vp_h);
-    // Quad a pantalla completa en coordenadas normalizadas (-1..1). Y invertida como en la versión de escritorio.
-    glBegin(GL_QUADS);
-    glTexCoord2f(0.0f, 0.0f); glVertex2f(-1.0f,  1.0f);
-    glTexCoord2f(1.0f, 0.0f); glVertex2f( 1.0f,  1.0f);
-    glTexCoord2f(1.0f, 1.0f); glVertex2f( 1.0f, -1.0f);
-    glTexCoord2f(0.0f, 1.0f); glVertex2f(-1.0f, -1.0f);
-    glEnd();
+    // Quad a pantalla completa con arrays de vértices (glBegin/glEnd en vitaGL provocaba un crash en glVertex2f).
+    static const float quad_pos[8] = { -1.0f,  1.0f,  1.0f,  1.0f,  -1.0f, -1.0f,  1.0f, -1.0f };
+    static const float quad_uv[8]  = {  0.0f,  0.0f,  1.0f,  0.0f,   0.0f,  1.0f,  1.0f,  1.0f };
+    glEnableClientState(GL_VERTEX_ARRAY);
+    glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+    glVertexPointer(2, GL_FLOAT, 0, quad_pos);
+    glTexCoordPointer(2, GL_FLOAT, 0, quad_uv);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+    glDisableClientState(GL_VERTEX_ARRAY);
     glViewport(0, 0, client_width, client_height);
 }
