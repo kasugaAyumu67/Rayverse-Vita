@@ -20,17 +20,9 @@ jobs:
         run: cmake --build build -- -k -j4
 
       # Sin strip: el ELF con símbolos sirve para traducir las direcciones de un crash (psp2core).
-      - name: Symbolize crash addresses (diagnóstico)
+      - name: Desensamblado del crash (opengl_upload_surface)
         run: |
-          arm-vita-eabi-readelf -SW build/rayverse_vita | grep -E "init_array|fini_array|exidx|\.text|\.data|\.rodata" || true
-          echo "--- funciones clave"
-          arm-vita-eabi-nm -n build/rayverse_vita | grep -E " (main|linux_main|linux_init_opengl|opengl_upload_surface|process_input|vita_process_pad_event|game_init|main_Ray)$" || true
-          echo "--- candidatos de PC/LR (dump 0x8102ec7b, 0x8117d79c)"
-          for a in 0x81001c7a 0x8115079c; do arm-vita-eabi-addr2line -f -C -e build/rayverse_vita $a || true; done
-          echo "--- simbolos alrededor del PC candidato (0x81001c7a)"
-          arm-vita-eabi-nm -n build/rayverse_vita | awk '$1 <= "81001c7a"' | tail -3 || true
-          echo "--- simbolos alrededor de 0x8125396c"
-          arm-vita-eabi-nm -n build/rayverse_vita | awk '$1 <= "8125396c"' | tail -2 || true
+          arm-vita-eabi-objdump -d --start-address=0x81001b40 --stop-address=0x81001d00 build/rayverse_vita | grep -vE "^\s*$" | head -200
 
       - name: Upload symbols ELF
         uses: actions/upload-artifact@v4
