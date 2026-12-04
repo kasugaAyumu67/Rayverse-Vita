@@ -19,6 +19,19 @@ jobs:
       - name: Build engine
         run: cmake --build build -- -k -j4
 
+      # Sin strip: el ELF con símbolos sirve para traducir las direcciones de un crash (psp2core).
+      - name: Symbolize crash addresses (PC/LR del crash de Rayverse, offsets desde 0x8102d000)
+        run: |
+          arm-vita-eabi-readelf -lW build/rayverse_vita | grep -E "LOAD" || true
+          arm-vita-eabi-addr2line -f -C -i -e build/rayverse_vita 0x1ec7a 0x15079c || true
+
+      - name: Upload symbols ELF
+        uses: actions/upload-artifact@v4
+        with:
+          name: rayverse-vita-symbols-elf
+          path: build/rayverse_vita
+          if-no-files-found: error
+
       - name: Upload VPK
         if: success()
         uses: actions/upload-artifact@v4
