@@ -3,6 +3,22 @@
 
 #define GL_LOG(...) printf(__VA_ARGS__)
 
+#include <stdarg.h>
+// Log de diagnóstico en la propia Vita: ux0:data/RAYVRS002/vita_log.txt (se puede abrir con VitaShell).
+static int vita_log_lines = 0;
+void vita_log(const char* fmt, ...) {
+    if (vita_log_lines > 600) return;   // limitar tamaño
+    vita_log_lines++;
+    FILE* f = fopen("ux0:data/RAYVRS002/vita_log.txt", "a");
+    if (!f) return;
+    va_list ap;
+    va_start(ap, fmt);
+    vfprintf(f, fmt, ap);
+    va_end(ap);
+    fputc('\n', f);
+    fclose(f);
+}
+
 #define GAME_DISPLAY_ASPECT (4.0f / 3.0f)
 
 void surface_clear(surface_t* surface) {
@@ -70,6 +86,12 @@ void opengl_upload_surface(app_state_t* app_state, surface_t* surface, int clien
     }
     int vp_x = (client_width - vp_w) / 2;
     int vp_y = (client_height - vp_h) / 2;
+    static bool logged_viewport = false;
+    if (!logged_viewport) {
+        logged_viewport = true;
+        vita_log("viewport: ventana %dx%d, buffer %dx%d, vp %d,%d %dx%d", client_width, client_height,
+                 surface->width, surface->height, vp_x, vp_y, vp_w, vp_h);
+    }
 
     glBindTexture(GL_TEXTURE_2D, app_state->opengl.screen_texture);
     // Los píxeles del búfer son B,G,R,A en memoria: se suben como BGRA.

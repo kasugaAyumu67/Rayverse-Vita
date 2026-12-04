@@ -96,7 +96,32 @@ static void vita_set_dir(bool* state, int idx, u8 dos_scancode, bool is_down) {
     }
 }
 
+// Fallback de joystick (por si SDL no expone el mando como GameController). Orden de botones de SDL en Vita (a verificar con el log).
+static void vita_joy_button(int button, bool is_down) {
+    switch (button) {
+        case 0: vita_key(SC_X, is_down); break;          // triángulo
+        case 1: vita_key(SC_ESCAPE, is_down); break;     // círculo
+        case 2: vita_key(SC_CONTROL, is_down); vita_key(SC_ENTER, is_down); break; // cruz
+        case 3: vita_key(SC_ALT, is_down); break;        // cuadrado
+        case 7: vita_key(SC_ESCAPE, is_down); break;     // start
+        default: break;
+    }
+}
+
 static void vita_process_pad_event(SDL_Event* event) {
+    static int logged = 0;
+    if (event->type == SDL_CONTROLLERDEVICEADDED) {
+        SDL_GameControllerOpen(event->cdevice.which);
+        vita_log("controller added %d", event->cdevice.which);
+    } else if (event->type == SDL_JOYDEVICEADDED) {
+        SDL_JoystickOpen(event->jdevice.which);
+        vita_log("joystick added %d", event->jdevice.which);
+    } else if (event->type == SDL_JOYBUTTONDOWN || event->type == SDL_JOYBUTTONUP) {
+        if (logged++ < 200) vita_log("joy button %d %s", event->jbutton.button, event->type == SDL_JOYBUTTONDOWN ? "down" : "up");
+        vita_joy_button(event->jbutton.button, event->type == SDL_JOYBUTTONDOWN);
+    } else if (event->type == SDL_CONTROLLERBUTTONDOWN || event->type == SDL_CONTROLLERBUTTONUP) {
+        if (logged++ < 200) vita_log("pad button %d %s", event->cbutton.button, event->type == SDL_CONTROLLERBUTTONDOWN ? "down" : "up");
+    }
     if (event->type == SDL_CONTROLLERBUTTONDOWN || event->type == SDL_CONTROLLERBUTTONUP) {
         bool is_down = event->type == SDL_CONTROLLERBUTTONDOWN;
         switch (event->cbutton.button) {
@@ -165,7 +190,7 @@ int main(int argc, char** argv) {
     SDL_GameControllerOpen(0); // mando de la Vita
     // Datos del juego (RAY.LNG, VIGNET.DAT, ...): copiarlos a ux0:data/RAYVRS002/ en la Vita.
     if (chdir("ux0:data/RAYVRS002") != 0) {
-        printf("No se encuentra ux0:data/RAYVRS002\n");
+        vita_log("no se encuentra ux0:data/RAYVRS002");
     }
 #endif
 
