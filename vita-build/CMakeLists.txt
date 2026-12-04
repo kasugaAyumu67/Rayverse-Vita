@@ -26,7 +26,7 @@ target_link_libraries(rayverse_vita
     vitashark
     mathneon
     SceShaccCg_stub
-    SceShaccCgExt_stub
+    SceShaccCgExt
     SceMotion_stub
     SceIme_stub
     SceHid_stub
