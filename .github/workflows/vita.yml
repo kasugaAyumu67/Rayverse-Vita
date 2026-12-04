@@ -1,0 +1,27 @@
+name: Build VPK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  vpk:
+    runs-on: ubuntu-latest
+    container:
+      image: vitasdk/vitasdk:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Fase 0: el stub valida el toolchain. Cuando el motor compile, cambiar a engine/.
+      - name: Configure
+        run: cmake -S vita-stub -B build -DCMAKE_TOOLCHAIN_FILE=$VITASDK/share/vita.toolchain.cmake
+
+      - name: Build VPK
+        run: cmake --build build --verbose
+
+      - name: Upload VPK
+        uses: actions/upload-artifact@v4
+        with:
+          name: rayverse-vita-vpk
+          path: build/*.vpk
+          if-no-files-found: error
