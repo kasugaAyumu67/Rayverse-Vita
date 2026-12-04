@@ -1,0 +1,24 @@
+name: Probe VitaSDK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [phase1-probe]
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    container:
+      image: vitasdk/vitasdk:latest
+    steps:
+      - name: Inventory
+        run: |
+          echo "VITASDK=$VITASDK"
+          echo "--- vdpm help"; vdpm --help 2>&1 | head -40 || true
+          echo "--- vdpm list"; vdpm -l 2>&1 | head -200 || true
+          echo "--- installed libs (SDL/vitaGL/vorbis/ogg/png/ssl)"
+          ls $VITASDK/arm-vita-eabi/lib | grep -iE "sdl|vitagl|vorbis|ogg|png|mbed|sndfile|openal" || true
+          echo "--- headers"
+          ls $VITASDK/arm-vita-eabi/include | grep -iE "SDL|vitaGL|vorbis|ogg" || true
+          echo "--- stubs"
+          ls $VITASDK/arm-vita-eabi/lib | grep -E "_stub\.a$" | tr '\n' ' ' | head -c 4000
