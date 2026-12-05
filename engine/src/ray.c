@@ -2803,6 +2803,9 @@ void updateLogo(s32 fade_duration, s32 a2, s32 a3) {
     WaitNSynchro(5);
     copy_picture_to_frame(DrawBufferNormal, PLAN2BIT, SCREEN_WIDTH_BASE, SCREEN_HEIGHT);
     //DisplayBufferModeNormal(DrawBufferNormal, display_buffer, current_rvb);
+#ifdef __vita__
+    vita_log("logo: inicio fade (%d frames), nb_fade=%d", fade_duration, nb_fade);
+#endif
     for (s32 i = 0; i < fade_duration; ++i) {
         do_fade(&rvb_pres, &current_rvb);
         advance_frame();
@@ -2812,6 +2815,9 @@ void updateLogo(s32 fade_duration, s32 a2, s32 a3) {
         }
     }
     // TODO: wait for fixed duration if CD music not available
+#ifdef __vita__
+    vita_log("logo: fade listo, esperando musica (is_ogg_playing=%d)", is_ogg_playing);
+#endif
     while (is_ogg_playing) {
         advance_frame();
         readinput();
@@ -2820,6 +2826,9 @@ void updateLogo(s32 fade_duration, s32 a2, s32 a3) {
         }
     }
     end:
+#ifdef __vita__
+    vita_log("logo: salida (fade out)");
+#endif
     fade_out(2, &rvb_pres);
     WaitNSynchro(1);
 }

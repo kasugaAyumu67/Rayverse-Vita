@@ -1705,3 +1705,7 @@ typedef s32 (calcbloc_func_t)(s32 a1, s32 a2);
 typedef s32 (swap_func_t)(u8* source_buf, u8* dest_buf, s32 width, s32 height);
 typedef void (void_func_t)(void);
 
+
+#ifdef __vita__
+void vita_log(const char* fmt, ...);
+#endif
