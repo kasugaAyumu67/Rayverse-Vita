@@ -291,9 +291,21 @@ void PcMain(void) {
     INIT_MOTEUR_BEGIN();
     FIRST_INIT();
     DO_UBI_LOGO();
+#ifdef __vita__
+    vita_log("pcmain: logo terminado");
+#endif
     DO_GROS_RAYMAN();
+#ifdef __vita__
+    vita_log("pcmain: gros rayman terminado");
+#endif
     INIT_EXTENSIONS();
+#ifdef __vita__
+    vita_log("pcmain: extensiones listas");
+#endif
     LOAD_CONFIG();
+#ifdef __vita__
+    vita_log("pcmain: config cargada");
+#endif
 #ifdef __ANDROID__
     // RAYMAN.CFG overwrites the key bindings (save.c). On Android the on-screen controls send the
     // default keys, so a saved binding (e.g. with left and right swapped) made the joystick go the
@@ -308,6 +320,9 @@ void PcMain(void) {
     SDL_Log("Rayverse: key bindings forced to defaults for touch controls");
 #endif
     PC_init_cheats();
+#ifdef __vita__
+    vita_log("pcmain: cheats listos, entrando al bucle");
+#endif
 
     NBRE_SAVE = 3;
 
@@ -322,6 +337,9 @@ void PcMain(void) {
         INIT_WORLD_INFO();
         set_default_Bloc_clipping();
         DO_NEW_MENUS();
+#ifdef __vita__
+    vita_log("pcmain: menus terminados");
+#endif
 
         if (!fin_de_rayman && !ModeDemo && Frequence == 70) {
 //			play_movie("intro.dat", 20);
