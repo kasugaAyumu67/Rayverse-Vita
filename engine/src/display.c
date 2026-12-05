@@ -517,7 +517,7 @@ s16 loader_anim_prg(u32 a1) {
 #ifdef __vita__
     {
         static int heartbeat = 0;
-        if (heartbeat++ % 30 == 0) {
+        if (heartbeat++ < 60 || heartbeat % 30 == 0) {
             vita_log("loader: frame %d t=%u ms PROC_EXIT=%d nb_fade=%d", heartbeat, SDL_GetTicks(), PROC_EXIT, nb_fade);
         }
     }
