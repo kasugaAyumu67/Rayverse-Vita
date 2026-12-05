@@ -517,8 +517,8 @@ s16 loader_anim_prg(u32 a1) {
 #ifdef __vita__
     {
         static int heartbeat = 0;
-        if (heartbeat++ % 120 == 0) {
-            vita_log("loader: latido %d PROC_EXIT=%d nb_fade=%d valid=%d start=%d", heartbeat, PROC_EXIT, nb_fade, ValidButPressed(), StartButPressed());
+        if (heartbeat++ % 30 == 0) {
+            vita_log("loader: frame %d t=%u ms PROC_EXIT=%d nb_fade=%d", heartbeat, SDL_GetTicks(), PROC_EXIT, nb_fade);
         }
     }
 #endif
@@ -531,6 +531,9 @@ s16 loader_anim_prg(u32 a1) {
     display2(&bigray);
     DO_LOADER_ANIM();
     if (PROC_EXIT && nb_fade == 0) {
+#ifdef __vita__
+        vita_log("loader: salida de la animacion t=%u ms", SDL_GetTicks());
+#endif
         return 1;
     } else {
         return 0;
