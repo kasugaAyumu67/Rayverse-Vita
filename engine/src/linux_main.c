@@ -106,8 +106,8 @@ static void vita_process_pad_event(SDL_Event* event) {
         static int button_logs = 0;
         if (button_logs++ < 200) vita_log("pad button %d %s", event->cbutton.button, is_down ? "down" : "up");
         switch (event->cbutton.button) {
-            case SDL_CONTROLLER_BUTTON_A:          vita_key(SC_CONTROL, is_down); vita_key(SC_ENTER, is_down); break;
-            case SDL_CONTROLLER_BUTTON_B:          vita_key(SC_ESCAPE, is_down); break;
+            case SDL_CONTROLLER_BUTTON_A:          vita_key(SC_CONTROL, is_down); vita_key(SC_ENTER, is_down); vita_key(SC_SPACE, is_down); break;
+            case SDL_CONTROLLER_BUTTON_B:          vita_key(SC_X, is_down); vita_key(SC_ESCAPE, is_down); break;
             case SDL_CONTROLLER_BUTTON_X:          vita_key(SC_ALT, is_down); break;
             case SDL_CONTROLLER_BUTTON_Y:          vita_key(SC_X, is_down); break;
             case SDL_CONTROLLER_BUTTON_START:      vita_key(SC_ESCAPE, is_down); break;
