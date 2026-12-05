@@ -514,6 +514,14 @@ void FinDemoJeu(void) {
 //35C64
 s16 loader_anim_prg(u32 a1) {
     readinput();
+#ifdef __vita__
+    {
+        static int heartbeat = 0;
+        if (heartbeat++ % 120 == 0) {
+            vita_log("loader: latido %d PROC_EXIT=%d nb_fade=%d valid=%d start=%d", heartbeat, PROC_EXIT, nb_fade, ValidButPressed(), StartButPressed());
+        }
+    }
+#endif
     if (ValidButPressed() || StartButPressed()) {
         PROC_EXIT = 1;
     }
